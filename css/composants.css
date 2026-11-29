@@ -183,11 +183,13 @@ input.grand { font-size: 32px; font-weight: 700; font-style: italic; text-align:
 .aiguille::after { content: ""; position: absolute; left: calc(50% - 2px); top: 2px; width: 4px; height: 30px; border-radius: 2px; background: var(--or); box-shadow: 0 0 10px var(--or); }
 .jauge-centre { position: absolute; left: 36px; right: 36px; top: 62px; bottom: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 3px; }
 .jauge-centre small { color: var(--discret); }
-.jauge-centre small.mieux { color: var(--mieux); }
-.jauge-centre small.moins { color: var(--moins); }
+.jauge-centre .pourcent { font-size: 23px; font-weight: 700; line-height: 1.2; color: var(--neon); }
+.jauge-centre .reste { font-size: 15.5px; font-weight: 600; }
+.hero > .evolution { display: block; text-align: center; }
 .montant { font-size: 44px; line-height: 1.1; font-weight: 700; font-style: italic; white-space: nowrap; text-shadow: 0 0 22px rgba(59, 232, 255, .5); }
 .jauge-centre .montant.long { font-size: 34px; }
 .hero.atteint .segment { background: var(--or); box-shadow: 0 0 9px rgba(230, 189, 92, .65); }
+.hero.atteint .pourcent, .hero.atteint .reste { color: var(--or); }
 .hero.atteint .montant { color: #ffe7a6; text-shadow: 0 0 24px rgba(230, 189, 92, .7); }
 
 .objectif { display: flex; flex-direction: column; gap: 6px; }

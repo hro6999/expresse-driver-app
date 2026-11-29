@@ -27,9 +27,9 @@ export function jauge(part, contenu, libelleAccessible) {
   };
 
   const depart = precedente;
-  precedente = part;
   regler(depart, depart);
-  apresAffichage(() => regler(part, depart));
+  // La position n'est retenue qu'au moment où elle s'affiche vraiment.
+  apresAffichage(() => { precedente = part; regler(part, depart); });
 
   return el('div.jauge', { role: 'img', 'aria-label': libelleAccessible },
     el('div.cadran', reperes, arc, aiguille),

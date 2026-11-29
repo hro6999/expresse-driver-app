@@ -37,8 +37,15 @@ const REGLES = {
 export function completerReglages(r = {}) {
   const nombre = (v, defaut, max = Infinity) => (Number.isFinite(v) && v >= 0 && v <= max ? v : defaut);
   const d = REGLAGES_DEFAUT;
+  // Version 2 : l'objectif journalier par défaut passe de 150 € à 250 €. On ne
+  // change que l'ancienne valeur par défaut, jamais un montant choisi.
+  const ancienDefaut = r.versionReglages === undefined && r.objectifs?.jour === 15000;
+  const objectifs = ancienDefaut ? { ...r.objectifs, jour: d.objectifs.jour } : r.objectifs;
+  const celebrations = Object.entries(r.celebrations && typeof r.celebrations === 'object' ? r.celebrations : {})
+    .filter(([cle]) => !(ancienDefaut && cle.startsWith('jour:')));
   return {
-    objectifs: Object.fromEntries(Object.entries(d.objectifs).map(([k, v]) => [k, nombre(r.objectifs?.[k], v)])),
+    versionReglages: d.versionReglages,
+    objectifs: Object.fromEntries(Object.entries(d.objectifs).map(([k, v]) => [k, nombre(objectifs?.[k], v)])),
     tauxCharges: nombre(r.tauxCharges, d.tauxCharges, 100),
     baseCharges: r.baseCharges === 'benefice' ? 'benefice' : 'ca',
     heureDebutJournee: Math.floor(nombre(r.heureDebutJournee, d.heureDebutJournee, 12)),
@@ -46,7 +53,7 @@ export function completerReglages(r = {}) {
     derniereSauvegarde: Number.isFinite(r.derniereSauvegarde) ? r.derniereSauvegarde : null,
     dernierePlateforme: parmi(PLATEFORMES)(r.dernierePlateforme) ? r.dernierePlateforme : d.dernierePlateforme,
     paiements: Object.fromEntries(Object.entries(d.paiements).map(([k, v]) => [k, parmi(PAIEMENTS)(r.paiements?.[k]) ? r.paiements[k] : v])),
-    celebrations: r.celebrations && typeof r.celebrations === 'object' ? { ...r.celebrations } : {}
+    celebrations: Object.fromEntries(celebrations)
   };
 }
 

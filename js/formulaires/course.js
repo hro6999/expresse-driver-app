@@ -3,7 +3,7 @@ import { el } from '../composants/dom.js';
 import { ouvrirFeuille, confirmer } from '../composants/feuille.js';
 import { choix, champ, saisieMontant, versChampDate, lireChampDate } from '../composants/champs.js';
 import { valider, celebrer, retarderCompteurs, annoncer } from '../composants/effets.js';
-import { etat, enregistrer, supprimer, regler, nouvelId, coupe, aujourdhui } from '../donnees/magasin.js';
+import { etat, appliquer, supprimer, regler, nouvelId, coupe, aujourdhui } from '../donnees/magasin.js';
 import { PLATEFORMES, PAIEMENTS } from '../calculs/constantes.js';
 import { parseMontant, formatEuros, formatNombre } from '../calculs/argent.js';
 import { resume, progression } from '../calculs/stats.js';
@@ -84,8 +84,9 @@ export function formulaireCourse(course = null) {
         const valeur = { id: course?.id ?? nouvelId(), date: instant, plateforme, paiement, montant: centimes, pourboire: bonus, note: note.value.trim() };
         try {
           if (!course) retarderCompteurs(1000);
-          await enregistrer('courses', valeur);
-          if (!course) await regler({ dernierePlateforme: plateforme, paiements: { ...etat.reglages.paiements, [plateforme]: paiement } });
+          // En une seule écriture : l'écran ne se redessine qu'une fois.
+          const preferences = { ...etat.reglages, dernierePlateforme: plateforme, paiements: { ...etat.reglages.paiements, [plateforme]: paiement } };
+          await appliquer([{ tiroir: 'courses', valeur }, ...(course ? [] : [{ tiroir: 'reglages', valeur: preferences }])]);
         } catch {
           bouton.disabled = false;
           erreur.textContent = 'Enregistrement impossible. Vérifie l’espace libre du téléphone puis réessaie.';

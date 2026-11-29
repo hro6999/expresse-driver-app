@@ -54,14 +54,17 @@ export const retarderCompteurs = ms => { pasAvant = performance.now() + ms; };
 export function compteur(cle, valeur, formater, classe = '') {
   const noeud = el('span', { class: classe });
   const depart = dernieres.get(cle) ?? 0;
-  dernieres.set(cle, valeur);
-  if (calme() || depart === valeur) { noeud.textContent = formater(valeur); return noeud; }
+  if (calme() || depart === valeur) { dernieres.set(cle, valeur); noeud.textContent = formater(valeur); return noeud; }
   noeud.textContent = formater(depart);
   noeud.setAttribute('aria-label', formater(valeur));
   const t0 = Math.max(performance.now(), pasAvant);
   const pas = maintenant => {
     const p = Math.min(1, Math.max(0, (maintenant - t0) / 900));
-    noeud.textContent = formater(Math.round(depart + (valeur - depart) * (1 - (1 - p) ** 3)));
+    const actuelle = Math.round(depart + (valeur - depart) * (1 - (1 - p) ** 3));
+    noeud.textContent = formater(actuelle);
+    // On retient la valeur réellement affichée : si l'écran est redessiné entre-temps,
+    // le nouveau compteur reprend là au lieu de sauter à la fin.
+    if (noeud.isConnected) dernieres.set(cle, actuelle);
     if (p < 1 && (noeud.isConnected || maintenant - t0 < 100)) requestAnimationFrame(pas);
   };
   requestAnimationFrame(pas);

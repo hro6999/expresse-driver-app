@@ -32,6 +32,8 @@ export async function charger() {
   const lu = await db.lireTout();
   installer({ ...lu, reglages: lu.reglages[0] });
   if (!etat.reglages.premiereUtilisation) await regler({ premiereUtilisation: Date.now() });
+  // Réglages d'une ancienne version : on enregistre leur mise à jour.
+  else if (lu.reglages[0]?.versionReglages !== etat.reglages.versionReglages) await regler({});
   await tachesQuotidiennes();
 }
 

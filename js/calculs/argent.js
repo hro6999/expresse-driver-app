@@ -13,6 +13,8 @@ export function parseMontant(texte) {
 
 export const formatEuros = centimes => EUROS.format(centimes / 100);
 export const formatEurosRonds = centimes => EUROS_RONDS.format(centimes / 100);
+/** « 50 € » pour un compte rond, « 18,50 € » sinon. */
+export const formaterComme = reference => (reference % 100 === 0 ? formatEurosRonds : formatEuros);
 
 /** Pour les tableurs et les champs de saisie : 123450 → « 1234,50 ». */
 export const formatNombre = centimes => (centimes / 100).toFixed(2).replace('.', ',');

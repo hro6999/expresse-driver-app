@@ -6,7 +6,8 @@ import { repartition } from '../composants/graphiques.js';
 import { etat, calcul, coupe, aujourdhui } from '../donnees/magasin.js';
 import { resume, progression, variation, parPlateforme, filtrer, apresCharges } from '../calculs/stats.js';
 import { periode, comparaison, formatDate, majuscule } from '../calculs/periodes.js';
-import { formatEuros, formatEurosRonds } from '../calculs/argent.js';
+import { formatEuros, formatEurosRonds, formaterComme } from '../calculs/argent.js';
+import { resumeObjectif, textePourcentage, texteReste } from '../calculs/objectifs.js';
 import { dureeTravaillee, enPause, formatDuree } from '../calculs/journees.js';
 import { rappelNecessaire } from '../calculs/sauvegarde.js';
 import { PLATEFORMES } from '../calculs/constantes.js';
@@ -49,7 +50,8 @@ export default {
     const hier = resume(etat, comparaison(pJour, jour), options);
     const ecart = variation(r.ca, hier.ca);
     const objectifs = etat.reglages.objectifs;
-    const objJour = progression(r.ca, objectifs.jour);
+    const objJour = resumeObjectif(r.ca, objectifs.jour);
+    const part = progression(r.ca, objectifs.jour).part;
 
     const barre = (type, titre) => {
       const ca = resume(etat, periode(type, jour), options).ca;
@@ -77,15 +79,22 @@ export default {
         el('div', el('b', 'Pense à ta sauvegarde'), el('small', 'La dernière date de plus d’une semaine.')),
         el('button.bouton.principal-doux', { type: 'button', onclick: sauvegarder }, 'Sauvegarder')),
       carteJournee(jour),
-      el(`div.hero${objJour.atteint ? '.atteint' : ''}`, jauge(objJour.part, [
-        el('small', 'Gagné aujourd’hui'),
-        compteur('accueil-ca', r.ca, formatEuros, r.ca >= 100000 ? 'montant long' : 'montant'),
-        objectifs.jour
-          ? el('small', objJour.atteint ? 'Objectif atteint' : `Reste ${formatEuros(objJour.reste)}`)
-          : el('a', { href: '#reglages' }, 'Fixer un objectif'),
+      el(`div.hero${objJour?.atteint ? '.atteint' : ''}`,
+        jauge(part, [
+          el('small', 'Gagné aujourd’hui'),
+          compteur('accueil-ca', r.ca, formaterComme(r.ca), r.ca >= 100000 ? 'montant long' : 'montant'),
+          objJour ? [
+            el('small', objJour.textes.sur),
+            compteur('accueil-pct', objJour.pourcentage, textePourcentage, 'pourcent'),
+            objJour.atteint
+              ? el('span.reste', objJour.textes.reste)
+              : compteur('accueil-reste', objJour.reste, texteReste(objJour.reste), 'reste')
+          ] : el('a', { href: '#reglages' }, 'Fixer un objectif')
+        ], objJour
+          ? `Gains du jour : ${objJour.textes.montant} ${objJour.textes.sur}, ${objJour.textes.pourcentage}, ${objJour.textes.reste}`
+          : `Gains du jour : ${formatEuros(r.ca)}`),
         ecart !== null && el(`small.evolution.${ecart >= 0 ? 'mieux' : 'moins'}`,
-          `${ecart >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(ecart))} % sur hier`)
-      ], `Gains du jour : ${formatEuros(r.ca)}, ${Math.round(objJour.part * 100)} % de l’objectif`)),
+          `${ecart >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(ecart))} % sur hier`)),
       el('div.carte.objectifs', barre('semaine', 'Semaine'), barre('mois', 'Mois')),
       el('div.tuiles',
         stat('Courses', 'courses', r.nbCourses, v => `${v}`),
