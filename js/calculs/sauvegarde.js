@@ -37,12 +37,17 @@ const REGLES = {
 export function completerReglages(r = {}) {
   const nombre = (v, defaut, max = Infinity) => (Number.isFinite(v) && v >= 0 && v <= max ? v : defaut);
   const d = REGLAGES_DEFAUT;
-  // Version 2 : l'objectif journalier par défaut passe de 150 € à 250 €. On ne
-  // change que l'ancienne valeur par défaut, jamais un montant choisi.
-  const ancienDefaut = r.versionReglages === undefined && r.objectifs?.jour === 15000;
-  const objectifs = ancienDefaut ? { ...r.objectifs, jour: d.objectifs.jour } : r.objectifs;
+  // Mises à jour faites une seule fois sur des réglages enregistrés auparavant.
+  const version = r.versionReglages ?? 1;
+  const remplaces = {};
+  // Version 2 : 150 € par jour (ancien défaut) devient 250 €. Un autre montant est conservé.
+  if (version < 2 && r.objectifs?.jour === 15000) remplaces.jour = d.objectifs.jour;
+  // Version 3 : le chauffeur fixe 1 250 € par semaine et 5 400 € par mois.
+  if (version < 3) Object.assign(remplaces, { semaine: d.objectifs.semaine, mois: d.objectifs.mois });
+  const objectifs = { ...r.objectifs, ...remplaces };
+  // Un objectif remplacé pourra de nouveau être fêté.
   const celebrations = Object.entries(r.celebrations && typeof r.celebrations === 'object' ? r.celebrations : {})
-    .filter(([cle]) => !(ancienDefaut && cle.startsWith('jour:')));
+    .filter(([cle]) => !Object.hasOwn(remplaces, cle.split(':')[0]));
   return {
     versionReglages: d.versionReglages,
     objectifs: Object.fromEntries(Object.entries(d.objectifs).map(([k, v]) => [k, nombre(objectifs?.[k], v)])),

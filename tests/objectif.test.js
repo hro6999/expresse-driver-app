@@ -38,8 +38,8 @@ test('objectif journalier par défaut : 250 €', () => {
 });
 test('ancien réglage resté à 150 € : passe à 250 €, et l’objectif peut être refêté', () => {
   const r = completerReglages({ objectifs: { jour: 15000, semaine: 90000, mois: 360000 }, celebrations: { 'jour:2026-11-29': true, 'semaine:2026-11-23': true } });
-  assert.deepEqual(r.objectifs, { jour: 25000, semaine: 90000, mois: 360000 });
-  assert.deepEqual(r.celebrations, { 'semaine:2026-11-23': true });
+  assert.deepEqual(r.objectifs, { jour: 25000, semaine: 125000, mois: 540000 });
+  assert.deepEqual(r.celebrations, {});
 });
 test('un objectif choisi par le chauffeur est conservé', () => {
   assert.equal(jour({ objectifs: { jour: 20000 } }), 20000);
@@ -50,4 +50,30 @@ test('après la mise à jour, 150 € choisi volontairement reste à 150 €', (
   assert.equal(jour(choisi), 15000);
   const sauvegarde = creerSauvegarde({ journees: [], courses: [], depenses: [], recurrentes: [], taches: [], reglages: choisi }, 0);
   assert.equal(lireSauvegarde(sauvegarde).reglages.objectifs.jour, 15000);
+});
+
+const version2 = (objectifs, celebrations = {}) => completerReglages({ versionReglages: 2, objectifs, celebrations });
+
+test('objectifs par défaut : 1 250 € par semaine et 5 400 € par mois', () => {
+  assert.deepEqual(REGLAGES_DEFAUT.objectifs, { jour: 25000, semaine: 125000, mois: 540000 });
+});
+test('réglages en version 2 : semaine et mois remplacés, jour conservé, à refêter', () => {
+  const r = version2({ jour: 20000, semaine: 90000, mois: 360000 },
+    { 'jour:2026-11-29': true, 'semaine:2026-11-23': true, 'mois:2026-11-01': true });
+  assert.deepEqual(r.objectifs, { jour: 20000, semaine: 125000, mois: 540000 });
+  assert.deepEqual(r.celebrations, { 'jour:2026-11-29': true });
+});
+test('150 € choisi volontairement en version 2 reste à 150 €', () => {
+  assert.equal(version2({ jour: 15000, semaine: 90000, mois: 360000 }).objectifs.jour, 15000);
+});
+test('après la version 3, les objectifs choisis sont conservés', () => {
+  const r = completerReglages({ versionReglages: 3, objectifs: { jour: 25000, semaine: 100000, mois: 0 }, celebrations: { 'semaine:2026-11-23': true } });
+  assert.deepEqual(r.objectifs, { jour: 25000, semaine: 100000, mois: 0 });
+  assert.deepEqual(r.celebrations, { 'semaine:2026-11-23': true });
+});
+test('jauge de la semaine : pourcentage arrondi vers le bas', () => {
+  assert.deepEqual(textes(81200, 125000), ['812 €', 'sur 1 250 €', '64 %', 'encore 438 €', false]);
+});
+test('jauge du mois après une seule course : 0 %', () => {
+  assert.deepEqual(textes(5000, 540000), ['50 €', 'sur 5 400 €', '0 %', 'encore 5 350 €', false]);
 });

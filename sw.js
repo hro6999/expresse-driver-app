@@ -1,7 +1,7 @@
 // Le « service worker » : il copie l'application dans le téléphone pour qu'elle
 // s'ouvre instantanément, même sans réseau.
 // ⚠️ À chaque mise à jour des fichiers, augmente le numéro : ed-v1 → ed-v2.
-const CACHE = 'ed-v2';
+const CACHE = 'ed-v3';
 
 const FICHIERS = [
   './',

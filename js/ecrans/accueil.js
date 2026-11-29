@@ -1,12 +1,12 @@
 // L'écran d'accueil : journée, compteur du jour, objectifs, plateformes, tâches.
 import { el, icone, logo } from '../composants/dom.js';
-import { jauge, cases } from '../composants/jauge.js';
+import { jauge } from '../composants/jauge.js';
 import { compteur } from '../composants/effets.js';
 import { repartition } from '../composants/graphiques.js';
 import { etat, calcul, coupe, aujourdhui } from '../donnees/magasin.js';
 import { resume, progression, variation, parPlateforme, filtrer, apresCharges } from '../calculs/stats.js';
 import { periode, comparaison, formatDate, majuscule } from '../calculs/periodes.js';
-import { formatEuros, formatEurosRonds, formaterComme } from '../calculs/argent.js';
+import { formatEuros, formaterComme } from '../calculs/argent.js';
 import { resumeObjectif, textePourcentage, texteReste } from '../calculs/objectifs.js';
 import { dureeTravaillee, enPause, formatDuree } from '../calculs/journees.js';
 import { rappelNecessaire } from '../calculs/sauvegarde.js';
@@ -53,14 +53,26 @@ export default {
     const objJour = resumeObjectif(r.ca, objectifs.jour);
     const part = progression(r.ca, objectifs.jour).part;
 
-    const barre = (type, titre) => {
+    /** La petite jauge de la semaine ou du mois. */
+    const petiteJauge = (type, titre) => {
       const ca = resume(etat, periode(type, jour), options).ca;
-      const p = progression(ca, objectifs[type]);
-      return el('div.objectif',
-        el('div.ligne-titre', el('b', titre),
-          el('span', objectifs[type] ? `${formatEurosRonds(ca)} sur ${formatEurosRonds(objectifs[type])}` : formatEurosRonds(ca))),
-        cases(p.part),
-        el('small', !objectifs[type] ? 'Aucun objectif réglé' : p.atteint ? 'Objectif atteint' : `Reste ${formatEuros(p.reste)}`));
+      const o = resumeObjectif(ca, objectifs[type]);
+      return el(`div.objectif${o?.atteint ? '.atteint' : ''}`, { 'data-objectif': type },
+        el('b', titre),
+        jauge({
+          cle: type, mini: true, part: progression(ca, objectifs[type]).part,
+          libelle: o ? `${titre} : ${o.textes.montant} ${o.textes.sur}, ${o.textes.pourcentage}, ${o.textes.reste}`
+            : `${titre} : ${formatEuros(ca)}`,
+          contenu: [
+            o && compteur(`accueil-${type}-pct`, o.pourcentage, textePourcentage, 'pourcent-mini'),
+            compteur(`accueil-${type}-ca`, ca, formaterComme(ca), 'montant-mini')
+          ]
+        }),
+        o ? [
+          el('small', o.textes.sur),
+          o.atteint ? el('span.reste', o.textes.reste)
+            : compteur(`accueil-${type}-reste`, o.reste, texteReste(o.reste), 'reste')
+        ] : el('a', { href: '#reglages' }, 'Fixer un objectif'));
     };
     const stat = (titre, cle, valeur, formater) => el('div.carte.tuile', el('span', titre),
       el('b', valeur === null ? '—' : compteur(`accueil-${cle}`, valeur, formater)));
@@ -80,22 +92,26 @@ export default {
         el('button.bouton.principal-doux', { type: 'button', onclick: sauvegarder }, 'Sauvegarder')),
       carteJournee(jour),
       el(`div.hero${objJour?.atteint ? '.atteint' : ''}`,
-        jauge(part, [
-          el('small', 'Gagné aujourd’hui'),
-          compteur('accueil-ca', r.ca, formaterComme(r.ca), r.ca >= 100000 ? 'montant long' : 'montant'),
-          objJour ? [
-            el('small', objJour.textes.sur),
-            compteur('accueil-pct', objJour.pourcentage, textePourcentage, 'pourcent'),
-            objJour.atteint
-              ? el('span.reste', objJour.textes.reste)
-              : compteur('accueil-reste', objJour.reste, texteReste(objJour.reste), 'reste')
-          ] : el('a', { href: '#reglages' }, 'Fixer un objectif')
-        ], objJour
-          ? `Gains du jour : ${objJour.textes.montant} ${objJour.textes.sur}, ${objJour.textes.pourcentage}, ${objJour.textes.reste}`
-          : `Gains du jour : ${formatEuros(r.ca)}`),
+        jauge({
+          cle: 'jour', part,
+          libelle: objJour
+            ? `Gains du jour : ${objJour.textes.montant} ${objJour.textes.sur}, ${objJour.textes.pourcentage}, ${objJour.textes.reste}`
+            : `Gains du jour : ${formatEuros(r.ca)}`,
+          contenu: [
+            el('small', 'Gagné aujourd’hui'),
+            compteur('accueil-ca', r.ca, formaterComme(r.ca), r.ca >= 100000 ? 'montant long' : 'montant'),
+            objJour ? [
+              el('small', objJour.textes.sur),
+              compteur('accueil-pct', objJour.pourcentage, textePourcentage, 'pourcent'),
+              objJour.atteint
+                ? el('span.reste', objJour.textes.reste)
+                : compteur('accueil-reste', objJour.reste, texteReste(objJour.reste), 'reste')
+            ] : el('a', { href: '#reglages' }, 'Fixer un objectif')
+          ]
+        }),
         ecart !== null && el(`small.evolution.${ecart >= 0 ? 'mieux' : 'moins'}`,
           `${ecart >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(ecart))} % sur hier`)),
-      el('div.carte.objectifs', barre('semaine', 'Semaine'), barre('mois', 'Mois')),
+      el('div.carte.objectifs', petiteJauge('semaine', 'Semaine'), petiteJauge('mois', 'Mois')),
       el('div.tuiles',
         stat('Courses', 'courses', r.nbCourses, v => `${v}`),
         stat('Gain par heure', 'heure', r.parHeure, formatEuros),

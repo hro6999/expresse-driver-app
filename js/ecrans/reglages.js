@@ -6,7 +6,7 @@ import { etat, regler, tachesQuotidiennes } from '../donnees/magasin.js';
 import { parseMontant, formatNombre } from '../calculs/argent.js';
 import { exportCSV, sauvegarder, restaurerDepuis } from '../formulaires/export.js';
 
-export const VERSION = '1.1';
+export const VERSION = '1.2';
 
 async function enregistrerReglage(changements) {
   await regler(changements);

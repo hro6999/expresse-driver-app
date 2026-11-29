@@ -1,19 +1,21 @@
-// Le compteur façon tableau de bord : un arc de 270° et une aiguille.
+// Les compteurs façon tableau de bord : un arc de 270° et une aiguille.
 // L'arc est fait de petits segments qui s'allument (opacity) ; l'aiguille tourne (transform).
 import { el } from './dom.js';
 import { apresAffichage, calme } from './effets.js';
 
-const SEGMENTS = 90;
 const angle = part => -135 + 270 * part;
-let precedente = 0;
-/** La prochaine jauge repartira de zéro. */
-export const oublierJauge = () => { precedente = 0; };
+// Dernière position affichée de chaque jauge (jour, semaine, mois).
+const precedentes = new Map();
+/** Les prochaines jauges repartiront de zéro. */
+export const oublierJauge = () => precedentes.clear();
 
-export function jauge(part, contenu, libelleAccessible) {
-  const allumes = p => Math.round(p * SEGMENTS);
-  const arc = Array.from({ length: SEGMENTS }, (_, i) =>
-    el('i.segment', { style: { '--a': `${angle((i + 0.5) / SEGMENTS)}deg` } }));
-  const reperes = Array.from({ length: 21 }, (_, i) =>
+/** « mini: true » donne la petite version utilisée pour la semaine et le mois. */
+export function jauge({ cle, part, contenu, libelle, mini = false }) {
+  const segments = mini ? 60 : 90;
+  const allumes = p => Math.floor(p * segments + 1e-9);
+  const arc = Array.from({ length: segments }, (_, i) =>
+    el('i.segment', { style: { '--a': `${angle((i + 0.5) / segments)}deg` } }));
+  const reperes = mini ? [] : Array.from({ length: 21 }, (_, i) =>
     el(`i.repere${i % 5 ? '' : '.fort'}`, { style: { '--a': `${angle(i / 20)}deg` } }));
   const aiguille = el('i.aiguille');
 
@@ -26,19 +28,12 @@ export function jauge(part, contenu, libelleAccessible) {
     aiguille.style.transform = `rotate(${angle(p)}deg)`;
   };
 
-  const depart = precedente;
+  const depart = precedentes.get(cle) ?? 0;
   regler(depart, depart);
   // La position n'est retenue qu'au moment où elle s'affiche vraiment.
-  apresAffichage(() => { precedente = part; regler(part, depart); });
+  apresAffichage(() => { precedentes.set(cle, part); regler(part, depart); });
 
-  return el('div.jauge', { role: 'img', 'aria-label': libelleAccessible },
+  return el(`div.jauge.${mini ? 'mini' : 'jour'}`, { role: 'img', 'aria-label': libelle },
     el('div.cadran', reperes, arc, aiguille),
     el('div.jauge-centre', contenu));
-}
-
-/** La barre « jauge d'essence » en 20 cases (semaine, mois). */
-export function cases(part) {
-  const liste = Array.from({ length: 20 }, (_, i) => el('i', { style: { 'transition-delay': `${i * 30}ms` } }));
-  apresAffichage(() => liste.forEach((c, i) => c.classList.toggle('allume', i < Math.floor(part * 20 + 1e-9))));
-  return el('div.cases', { 'aria-hidden': 'true' }, liste);
 }

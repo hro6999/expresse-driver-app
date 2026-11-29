@@ -24,8 +24,8 @@ export const TYPES_TACHE = { tache: 'Tâche', rdv: 'Rendez-vous', relance: 'Rela
 
 // Montants en centimes.
 export const REGLAGES_DEFAUT = {
-  versionReglages: 2,       // sert à mettre à jour les anciens réglages une seule fois
-  objectifs: { jour: 25000, semaine: 90000, mois: 360000 },
+  versionReglages: 3,       // sert à mettre à jour les anciens réglages une seule fois
+  objectifs: { jour: 25000, semaine: 125000, mois: 540000 },
   tauxCharges: 0,           // en %, à régler selon ta situation
   baseCharges: 'ca',        // 'ca' (chiffre d'affaires) ou 'benefice'
   heureDebutJournee: 4,     // avant cette heure, on compte pour la veille
