@@ -12,11 +12,20 @@ export function dateDeCle(cle) {
   return new Date(a, m - 1, j, 12);
 }
 
+// Mémoire des résultats : avec des milliers de courses, on évite de recalculer.
+const dejaCalcules = new Map();
+
 /** Jour de travail d'un instant : avant `coupe` heures, c'est encore la veille. */
 export function cleJour(instant, coupe) {
-  const d = new Date(instant);
-  if (d.getHours() < coupe) d.setDate(d.getDate() - 1);
-  return cleDate(d);
+  const repere = instant * 32 + coupe;
+  let cle = dejaCalcules.get(repere);
+  if (cle === undefined) {
+    const d = new Date(instant);
+    if (d.getHours() < coupe) d.setDate(d.getDate() - 1);
+    cle = cleDate(d);
+    dejaCalcules.set(repere, cle);
+  }
+  return cle;
 }
 
 export function ajouterJours(cle, n) {

@@ -1,0 +1,59 @@
+/* Toutes les animations n'utilisent que transform et opacity. */
+button, .onglets a, .rond { transition: transform .12s ease-out; }
+button:active:not(:disabled), .onglets a:active, .rond:active { transform: scale(.96); }
+.jour-tete:active, .journee .texte:active, .tache .texte:active { transform: scale(.99) !important; }
+
+/* Changement d'onglet : les cartes arrivent en cascade. */
+.page.entree > * { animation: arrivee .45s var(--courbe) backwards; }
+.page.entree > :nth-child(2) { animation-delay: .04s; }
+.page.entree > :nth-child(3) { animation-delay: .08s; }
+.page.entree > :nth-child(4) { animation-delay: .12s; }
+.page.entree > :nth-child(5) { animation-delay: .16s; }
+.page.entree > :nth-child(6) { animation-delay: .2s; }
+.page.entree > :nth-child(n+7) { animation-delay: .24s; }
+.page.fondu > * { animation: fondu .25s ease-out backwards; }
+
+@keyframes arrivee { from { opacity: 0; transform: translate(var(--dx, 0px), 16px); } }
+@keyframes fondu { from { opacity: 0; } }
+@keyframes monter { from { transform: scaleY(0); } }
+@keyframes etirer { from { transform: scaleX(0); } }
+@keyframes volet { from { transform: translateX(-100%); } }
+@keyframes volet-inverse { from { transform: translateX(100%); } }
+
+/* Écran d'ouverture : moins d'une seconde, et il ne bloque jamais le toucher. */
+#ouverture {
+  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: radial-gradient(circle at 50% 45%, #14263a, #0a0f16 65%); pointer-events: none;
+  animation: partir .25s ease-in .6s forwards;
+}
+#ouverture svg { width: 170px; height: 83px; fill: #e6bd5c; }
+#ouverture svg * { animation: foncer .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+#ouverture svg :nth-child(2) { animation-delay: .06s; }
+#ouverture svg :nth-child(3) { animation-delay: .12s; }
+#ouverture svg path { stroke: #e6bd5c; stroke-width: 4; animation-delay: .18s; }
+#ouverture p { font-style: italic; font-size: 22px; letter-spacing: 1px; animation: fondu .35s .15s backwards; }
+#ouverture p b { color: #e6bd5c; font-weight: 700; }
+@keyframes foncer { from { opacity: 0; transform: translateX(-90px); } }
+@keyframes partir { to { opacity: 0; visibility: hidden; } }
+
+/* Validation d'une saisie */
+.validation { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; animation: partir .3s ease-in 1s forwards; }
+.validation-carte { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 210px; padding: 22px 26px; border-radius: 18px; background: rgba(12, 20, 30, .96); border: 1px solid var(--or); box-shadow: 0 0 50px -8px rgba(230, 189, 92, .6); animation: surgir .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.validation .icone { width: 58px; height: 58px; padding: 10px; border-radius: 50%; background: var(--metal); color: #17120a; stroke-width: 3; animation: surgir .45s .1s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.validation b { font-size: 28px; font-style: italic; margin-top: 6px; }
+.validation small { color: var(--discret); text-align: center; }
+@keyframes surgir { from { opacity: 0; transform: scale(.5); } }
+
+.annonce { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 142px); z-index: 60; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: #182739; border: 1px solid var(--neon); font-weight: 600; font-size: 14.5px; text-align: center; pointer-events: none; animation: fondu .2s; }
+.annonce.erreur { border-color: var(--moins); }
+
+/* Fête d'un objectif atteint */
+.fete { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; }
+.fete i { position: absolute; left: 0; top: 0; width: 8px; height: 13px; border-radius: 2px; will-change: transform; }
+.fete .halo { position: absolute; inset: 0; box-shadow: inset 0 0 90px 20px rgba(230, 189, 92, .75); animation: halo 2.4s ease-out forwards; }
+@keyframes halo { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
+
+/* Réglage « Réduire les animations » de l'iPhone */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Expresse Driver</title>
+  <meta name="description" content="Suivi personnel d’activité VTC : courses, dépenses, objectifs.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0f16">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Expresse">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icone-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icone-180.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/composants.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <!-- Écran d'ouverture animé (disparaît seul) -->
+  <div id="ouverture" aria-hidden="true">
+    <svg viewBox="0 0 330 160">
+      <polygon points="52,10 320,10 308,38 40,38"/>
+      <polygon points="32,56 250,56 238,84 20,84"/>
+      <polygon points="12,102 300,102 288,130 0,130"/>
+      <path d="M270 70H326M295 150H326"/>
+    </svg>
+    <p><b>EXPRESSE</b> DRIVER</p>
+  </div>
+  <div id="app"></div>
+  <noscript>Cette application a besoin de JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

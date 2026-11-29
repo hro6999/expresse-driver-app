@@ -1,0 +1,89 @@
+/* Style « Cockpit néon » : bleu nuit, or et cyan. Les couleurs sont ici. */
+@font-face { font-family: Saira; font-weight: 400; font-display: swap; src: url(../fonts/saira-400.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 500; font-display: swap; src: url(../fonts/saira-500.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 600; font-display: swap; src: url(../fonts/saira-600.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 700; font-display: swap; src: url(../fonts/saira-700.woff2) format("woff2"); }
+@font-face { font-family: Saira; font-weight: 700; font-style: italic; font-display: swap; src: url(../fonts/saira-700-italique.woff2) format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --fond: #0a0f16;
+  --texte: #eef4fb;
+  --discret: #9aa8bb;
+  --or: #e6bd5c;
+  --neon: #3be8ff;
+  --carte: rgba(138, 180, 255, .065);
+  --bord: rgba(127, 200, 255, .17);
+  --mieux: #4ade80;
+  --moins: #ff7a6e;
+  --r: 12px;
+  --r2: 8px;
+  --metal: linear-gradient(180deg, #ffe7a6, #e6bd5c 55%, #b98a2c);
+  --courbe: cubic-bezier(.2, .8, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond); }
+body {
+  color: var(--texte);
+  font: 400 16px/1.4 Saira, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(420px 340px at 50% 24%, rgba(59, 232, 255, .15), transparent 70%),
+    radial-gradient(340px 300px at 105% 88%, rgba(230, 189, 92, .13), transparent 70%);
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: var(--neon); text-decoration: none; }
+b, strong { font-weight: 600; }
+small { font-size: 12.5px; }
+button, input, select { font: inherit; color: inherit; }
+button, a, summary, label.interrupteur { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; -webkit-user-select: none; user-select: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.feuille:focus { outline: none; }
+
+/* Mise en page : l'écran défile, la barre du bas reste en place. */
+#app { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; }
+#ecran { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+#ecran::-webkit-scrollbar { display: none; }
+.page {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+}
+.page > *, .liste > *, .saisie > * { min-width: 0; }
+.liste, .jour { display: flex; flex-direction: column; gap: 8px; }
+.liste { gap: 10px; }
+
+/* Barre du bas */
+.bas { flex: none; }
+.nouvelle {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: calc(100% - 32px); height: 58px; margin: 8px 16px 10px; border: 0; border-radius: 14px;
+  background: var(--metal); color: #17120a; font-weight: 700; font-size: 18px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .4), 0 0 24px -4px rgba(230, 189, 92, .65);
+}
+.onglets {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 6px 6px calc(env(safe-area-inset-bottom, 0px) + 6px);
+  background: rgba(10, 15, 22, .82); border-top: 1px solid var(--bord);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+}
+.onglets a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 50px; justify-content: center; color: var(--discret); font-size: 11px; }
+.onglets a[aria-current="page"] { color: var(--or); }
+.onglets a[aria-current="page"] .icone { filter: drop-shadow(0 0 6px rgba(230, 189, 92, .8)); }
+
+.icone { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.logo { width: 46px; height: 23px; flex: none; fill: var(--or); }
+.logo path { stroke: var(--or); stroke-width: 4; }
+
+/* Ordinateur : l'appli reste dans une colonne centrée. */
+@media (min-width: 520px) {
+  #app { border-inline: 1px solid var(--bord); }
+}
